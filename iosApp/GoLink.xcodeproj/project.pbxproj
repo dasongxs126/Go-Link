@@ -1,0 +1,108 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+        010000000000000000000001 = {
+            isa = PBXProject;
+            buildConfigurationList = 020000000000000000000001;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = en;
+            knownRegions = (en, Base);
+            mainGroup = 030000000000000000000001;
+            productRefGroup = 030000000000000000000002;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (040000000000000000000001);
+        };
+        030000000000000000000001 = {
+            isa = PBXGroup;
+            children = (050000000000000000000001, 050000000000000000000002, 050000000000000000000004, 030000000000000000000002);
+            sourceTree = "<group>";
+        };
+        030000000000000000000002 = {
+            isa = PBXGroup;
+            children = (050000000000000000000003);
+            name = Products;
+            sourceTree = "<group>";
+        };
+        050000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoLinkApp.swift; sourceTree = "<group>"; };
+        050000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+        050000000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = GoLink.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        040000000000000000000001 = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = 020000000000000000000002;
+            buildPhases = (060000000000000000000001, 060000000000000000000002, 060000000000000000000003, 060000000000000000000004);
+            buildRules = ();
+            dependencies = ();
+            name = GoLink;
+            productName = GoLink;
+            productReference = 050000000000000000000003;
+            productType = "com.apple.product-type.application";
+        };
+        060000000000000000000001 = {
+            isa = PBXShellScriptBuildPhase;
+            alwaysOutOfDate = 1;
+            buildActionMask = 2147483647;
+            files = ();
+            inputPaths = ();
+            name = "Build GoLinkShared";
+            outputPaths = ();
+            runOnlyForDeploymentPostprocessing = 0;
+            shellPath = /bin/sh;
+            shellScript = "set -e\nif [ \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" = YES ]; then exit 0; fi\ncd \"$SRCROOT/..\"\n./gradlew :embedAndSignAppleFrameworkForXcode\n";
+        };
+        070000000000000000000001 = {isa = PBXBuildFile; fileRef = 050000000000000000000001; };
+        060000000000000000000002 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (070000000000000000000001); runOnlyForDeploymentPostprocessing = 0; };
+        060000000000000000000003 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        060000000000000000000004 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        020000000000000000000001 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (080000000000000000000001, 080000000000000000000002);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        020000000000000000000002 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (080000000000000000000003, 080000000000000000000004);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        080000000000000000000001 = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                SDKROOT = iphoneos;
+                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+                SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+                ONLY_ACTIVE_ARCH = YES;
+                ENABLE_USER_SCRIPT_SANDBOXING = NO;
+            };
+            name = Debug;
+        };
+        080000000000000000000002 = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                SDKROOT = iphoneos;
+                IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+                ENABLE_USER_SCRIPT_SANDBOXING = NO;
+                VALIDATE_PRODUCT = YES;
+            };
+            name = Release;
+        };
+        080000000000000000000003 = {
+            isa = XCBuildConfiguration;
+            baseConfigurationReference = 050000000000000000000004;
+            buildSettings = {};
+            name = Debug;
+        };
+        080000000000000000000004 = {
+            isa = XCBuildConfiguration;
+            baseConfigurationReference = 050000000000000000000004;
+            buildSettings = {};
+            name = Release;
+        };
+        050000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+    };
+    rootObject = 010000000000000000000001;
+}

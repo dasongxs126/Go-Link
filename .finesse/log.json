@@ -1,0 +1,38 @@
+[
+  {
+    "date": "2026-12-30",
+    "page": "友连相机工作区视觉与动效调整",
+    "register": "product",
+    "axes": {
+      "palette": "graphite + warm silver + amber",
+      "type": "bold titles, compact camera readings",
+      "layout": "mobile glass tabs and desktop acrylic sidebar",
+      "engine": "Compose AnimatedContent, Haze and shutter feedback",
+      "material": "engraved lens markings and frosted acrylic"
+    },
+    "dials": {
+      "soul": 7,
+      "spectacle": 3,
+      "density": 6
+    },
+    "brief": "保留三项导航与相机抽屉，用琥珀刻度突出拍摄和选中状态"
+  },
+  {
+    "date": "2026-12-30",
+    "page": "Go-Link 相册、拍摄、设置与相机连接",
+    "register": "product",
+    "axes": {
+      "palette": "cool slate + ice blue",
+      "type": "bold titles and compact camera values",
+      "layout": "mobile tabs with drawer and collapsible desktop sidebar",
+      "engine": "Compose Haze and modal bottom sheet",
+      "material": "liquid glass and acrylic"
+    },
+    "dials": {
+      "soul": 6,
+      "spectacle": 3,
+      "density": 6
+    },
+    "brief": "友连跨平台相机同步 UI 演示"
+  }
+]
