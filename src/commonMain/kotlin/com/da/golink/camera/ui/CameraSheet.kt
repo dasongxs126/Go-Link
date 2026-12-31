@@ -13,6 +13,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -88,8 +89,9 @@ internal fun CameraHistory(state: CameraUiState, open: (Body?) -> Unit) {
     Text("我的相机", Modifier.padding(10.dp), fontWeight = FontWeight.Bold, fontSize = 17.sp)
     state.history.forEach { body ->
         val active = state.current == body
-        Row(Modifier.fillMaxWidth().clip(Panel)
-            .background(if (active) colors.surfaceVariant.copy(alpha = 0.72f) else Color.Transparent)
+        Row(Modifier.fillMaxWidth()
+            .then(if (active) Modifier.acrylic(RoundedCornerShape(18.dp), GlassContext.Light, true)
+                else Modifier.clip(RoundedCornerShape(18.dp)))
             .clickable { open(body) }.padding(horizontal = 10.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             CameraArt(body, Modifier.size(48.dp, 40.dp))
@@ -100,9 +102,7 @@ internal fun CameraHistory(state: CameraUiState, open: (Body?) -> Unit) {
             }
         }
     }
-    OutlinedButton(onClick = { open(null) }, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        Text("＋  添加相机")
-    }
+    GlassControl("＋  添加相机", active = true) { open(null) }
 }
 
 private enum class Step { Search, Ready, Pair, Linking, Done, Details, Remove }
@@ -213,21 +213,19 @@ internal fun CameraSheet(
                                 Text(hint, color = colors.onSurfaceVariant)
                             }
                         }
-                        Button(onClick = {
+                        GlassControl(when {
+                            body == state.current && channel != state.channel -> "切换连接"
+                            body in state.history -> "重新连接"
+                            else -> "连接相机"
+                        }, active = true) {
                             step = if (body in state.history || channel == LinkMode.USB) Step.Linking else Step.Pair
-                        }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                            Text(when {
-                                body == state.current && channel != state.channel -> "切换连接"
-                                body in state.history -> "重新连接"
-                                else -> "连接相机"
-                            })
                         }
-                        if (target != null) TextButton(onClick = { step = Step.Remove }) { Text("移除相机") }
+                        if (target != null) GlassControl("移除相机") { step = Step.Remove }
                     }
                     Step.Pair -> {
                         Text("请核对相机屏幕上的配对码")
                         Text("581 206", fontWeight = FontWeight.Bold, fontSize = 30.sp, letterSpacing = 4.sp)
-                        Button(onClick = { step = Step.Linking }, Modifier.fillMaxWidth()) { Text("配对码一致，继续") }
+                        GlassControl("配对码一致，继续", active = true) { step = Step.Linking }
                     }
                     Step.Linking -> {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -243,18 +241,18 @@ internal fun CameraSheet(
                                 Text(value)
                             }
                         }
-                        Button(onClick = { step = Step.Ready }, Modifier.fillMaxWidth()) { Text("切换连接方式") }
-                        OutlinedButton(onClick = { close { connect(null, state.channel) } }, Modifier.fillMaxWidth()) { Text("断开连接") }
-                        TextButton(onClick = { step = Step.Remove }) { Text("移除相机") }
+                        GlassControl("切换连接方式", active = true) { step = Step.Ready }
+                        GlassControl("断开连接") { close { connect(null, state.channel) } }
+                        GlassControl("移除相机") { step = Step.Remove }
                     }
                     Step.Remove -> {
                         Text("从我的相机中移除？本地照片将保留。")
-                        Button(onClick = { close { forget(body) } }) { Text("确认移除") }
+                        GlassControl("确认移除", active = true) { close { forget(body) } }
                     }
                 }
             }
         }
-        if (step != Step.Done) TextButton(onClick = { close {} }) { Text(if (step == Step.Details) "完成" else "取消") }
+        if (step != Step.Done) GlassControl(if (step == Step.Details) "完成" else "取消") { close {} }
     }
 }
 

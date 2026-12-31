@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T00:00:00+08:00",
+  "title": "Design System: Go-Link mobile workspace",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#141413",
+        "tonalRamp": [
+          "#141413",
+          "#282826",
+          "#3d3d3a",
+          "#55544f",
+          "#73716b",
+          "#96938b",
+          "#c5c2ba",
+          "#faf9f6"
+        ]
+      },
+      "snow": {
+        "role": "neutral",
+        "displayName": "Snow",
+        "canonical": "#FAF9F6",
+        "tonalRamp": [
+          "#141413",
+          "#2f2e2b",
+          "#4a4844",
+          "#67645e",
+          "#85817a",
+          "#a9a59d",
+          "#d2cfc7",
+          "#faf9f6"
+        ]
+      },
+      "amber": {
+        "role": "primary",
+        "displayName": "Amber Signal",
+        "canonical": "#FFB351",
+        "tonalRamp": [
+          "#4b2600",
+          "#703800",
+          "#934700",
+          "#b85f18",
+          "#d97b2a",
+          "#ed9640",
+          "#ffb351",
+          "#ffe7c2"
+        ]
+      },
+      "light-background": {
+        "role": "neutral",
+        "displayName": "Light Background",
+        "canonical": "#F1F0EC",
+        "tonalRamp": [
+          "#242321",
+          "#45433f",
+          "#66635d",
+          "#85827b",
+          "#a6a39b",
+          "#c6c3bb",
+          "#dedbd4",
+          "#f1f0ec"
+        ]
+      },
+      "light-surface": {
+        "role": "neutral",
+        "displayName": "Light Surface",
+        "canonical": "#FAF9F6",
+        "tonalRamp": [
+          "#242321",
+          "#45433f",
+          "#66635d",
+          "#85827b",
+          "#a6a39b",
+          "#c6c3bb",
+          "#dedbd4",
+          "#faf9f6"
+        ]
+      },
+      "light-surface-variant": {
+        "role": "neutral",
+        "displayName": "Light Surface Variant",
+        "canonical": "#E5E3DD",
+        "tonalRamp": [
+          "#242321",
+          "#44423e",
+          "#62605a",
+          "#7f7d76",
+          "#9d9a92",
+          "#b9b6ae",
+          "#d0cdc5",
+          "#e5e3dd"
+        ]
+      },
+      "light-primary": {
+        "role": "primary",
+        "displayName": "Light Primary",
+        "canonical": "#934700",
+        "tonalRamp": [
+          "#3e1c00",
+          "#602b00",
+          "#793900",
+          "#934700",
+          "#ad5a16",
+          "#c8752c",
+          "#e9a060",
+          "#ffe6c2"
+        ]
+      },
+      "dark-background": {
+        "role": "neutral",
+        "displayName": "Dark Background",
+        "canonical": "#101010",
+        "tonalRamp": [
+          "#101010",
+          "#292927",
+          "#41413e",
+          "#5a5955",
+          "#74736e",
+          "#97958f",
+          "#c5c2ba",
+          "#faf9f6"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark Surface",
+        "canonical": "#232322",
+        "tonalRamp": [
+          "#101010",
+          "#232322",
+          "#3d3c39",
+          "#575650",
+          "#74716b",
+          "#96938b",
+          "#c5c2ba",
+          "#faf9f6"
+        ]
+      },
+      "dark-surface-variant": {
+        "role": "neutral",
+        "displayName": "Dark Surface Variant",
+        "canonical": "#333331",
+        "tonalRamp": [
+          "#101010",
+          "#252523",
+          "#333331",
+          "#4c4b47",
+          "#686761",
+          "#898680",
+          "#b9b6ae",
+          "#faf9f6"
+        ]
+      },
+      "dark-primary-container": {
+        "role": "primary",
+        "displayName": "Dark Primary Container",
+        "canonical": "#49341E",
+        "tonalRamp": [
+          "#24170b",
+          "#30200f",
+          "#49341e",
+          "#624727",
+          "#7d5b31",
+          "#a27848",
+          "#c89a67",
+          "#ffe6c2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Camera Display",
+        "purpose": "Connected camera model in the expanded header."
+      },
+      "title": {
+        "displayName": "Sheet Title",
+        "purpose": "Pairing and bottom-sheet headings."
+      },
+      "body": {
+        "displayName": "Workhorse Body",
+        "purpose": "Settings, explanatory copy, and controls."
+      },
+      "label": {
+        "displayName": "Compact Label",
+        "purpose": "Navigation, parameter labels, and metadata."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "state-tween",
+        "value": "tween(180ms)",
+        "purpose": "Choice text, selection, and compact state changes."
+      },
+      {
+        "name": "workspace-transition",
+        "value": "fade 190ms + horizontal slide 260ms",
+        "purpose": "Switching album, capture, and settings workspaces."
+      },
+      {
+        "name": "selection-spring",
+        "value": "spring(dampingRatio=0.82, stiffness=520)",
+        "purpose": "Moving active cell in the mobile glass navigation."
+      },
+      {
+        "name": "shutter-spring",
+        "value": "spring(dampingRatio=0.76, stiffness=640)",
+        "purpose": "Compressing the precision shutter while capture runs."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-wide-grid",
+        "value": "600dp"
+      },
+      {
+        "name": "capture-rail",
+        "value": "690dp"
+      },
+      {
+        "name": "desktop-rail",
+        "value": "540dp"
+      },
+      {
+        "name": "desktop-collapse",
+        "value": "850dp"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Glass Panel",
+      "kind": "card",
+      "refersTo": "glass-panel",
+      "description": "Translucent acrylic grouping for settings and capture controls.",
+      "html": "<section class=\"ds-glass-panel\">CONTROL SURFACE</section>",
+      "css": ".ds-glass-panel{background:linear-gradient(rgba(250,249,246,.78),rgba(250,249,246,.48));border:1px solid rgba(20,20,19,.08);border-radius:20px;padding:12px;color:#141413}.ds-glass-panel:focus-visible{outline:2px solid #FFB351}"
+    },
+    {
+      "name": "Bottom Navigation",
+      "kind": "nav",
+      "refersTo": "bottom-navigation",
+      "description": "Haze glass capsule for the three mobile workspaces.",
+      "html": "<nav class=\"ds-bottom-navigation\"><button>相册</button><button>拍摄</button><button>设置</button></nav>",
+      "css": ".ds-bottom-navigation{display:flex;gap:4px;height:54px;padding:6px;background:rgba(20,20,19,.28);border:1px solid rgba(250,249,246,.18);border-radius:24px;color:#FAF9F6}.ds-bottom-navigation button{flex:1;border:0;border-radius:18px;background:transparent;color:inherit;min-height:48px}.ds-bottom-navigation button:hover,.ds-bottom-navigation button:active{background:rgba(250,249,246,.12)}.ds-bottom-navigation button:focus-visible{outline:2px solid #FFB351}"
+    },
+    {
+      "name": "Segmented Choice",
+      "kind": "chip",
+      "refersTo": "segmented-choice",
+      "description": "Compact single-choice control for source and capture mode.",
+      "html": "<div class=\"ds-segmented-choice\"><button>单张</button><button aria-pressed=true>定时</button></div>",
+      "css": ".ds-segmented-choice{display:flex;gap:3px;padding:3px;border:1px solid rgba(20,20,19,.22);border-radius:16px;background:rgba(250,249,246,.64)}.ds-segmented-choice button{min-height:48px;padding:0 14px;border:0;border-radius:13px;background:transparent;color:#625F59;font-weight:600}.ds-segmented-choice button[aria-pressed=true]{background:#FAF9F6;color:#141413}.ds-segmented-choice button:focus-visible{outline:2px solid #FFB351}"
+    },
+    {
+      "name": "Shutter Control",
+      "kind": "custom",
+      "refersTo": "shutter-control",
+      "description": "Precision capture control with radial ticks and spring compression.",
+      "html": "<button class=\"ds-shutter-control\" aria-label=\"拍摄\"><span></span></button>",
+      "css": ".ds-shutter-control{width:72px;height:58px;border:0;border-radius:18px;background:#141413;display:grid;place-items:center}.ds-shutter-control span{width:48px;height:34px;border-radius:12px;background:linear-gradient(#FAF9F6,#D6D4CE)}.ds-shutter-control:hover span{background:linear-gradient(#FFB351,#E97B26)}.ds-shutter-control:active{transform:scale(.94)}.ds-shutter-control:focus-visible{outline:2px solid #FFB351;outline-offset:2px}"
+    },
+    {
+      "name": "Album Tile",
+      "kind": "card",
+      "refersTo": "album-grid",
+      "description": "Image-first square photo tile with optional selected state.",
+      "html": "<button class=\"ds-album-tile\"><img alt=\"演示照片\" src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yw=\"/></button>",
+      "css": ".ds-album-tile{width:100%;aspect-ratio:1;border:0;border-radius:8px;background:#141413;overflow:hidden}.ds-album-tile img{width:100%;height:100%;object-fit:cover}.ds-album-tile:focus-visible{outline:2px solid #FFB351;outline-offset:2px}"
+    },
+    {
+      "name": "Settings Group",
+      "kind": "card",
+      "refersTo": "glass-panel",
+      "description": "Acrylic grouped rows for preferences and connection controls.",
+      "html": "<section class=\"ds-settings-group\"><button>传输通道 <span>自动 ›</span></button></section>",
+      "css": ".ds-settings-group{border-radius:20px;background:linear-gradient(rgba(250,249,246,.78),rgba(250,249,246,.48));border:1px solid rgba(20,20,19,.08);overflow:hidden}.ds-settings-group button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;padding:0 18px;border:0;background:transparent;color:#141413;text-align:left}.ds-settings-group button+button{border-top:1px solid rgba(20,20,19,.12)}.ds-settings-group button:hover{background:rgba(20,20,19,.04)}.ds-settings-group button:focus-visible{outline:2px solid #FFB351;outline-offset:-2px}"
+    },
+    {
+      "name": "Bottom Sheet",
+      "kind": "custom",
+      "refersTo": "bottom-sheet",
+      "description": "Modal editing surface for camera and parameter choices.",
+      "html": "<section class=\"ds-bottom-sheet\"><h2>曝光模式</h2><button>自动</button></section>",
+      "css": ".ds-bottom-sheet{max-width:500px;padding:18px 22px 24px;border-radius:34px 34px 0 0;background:#FAF9F6;color:#141413}.ds-bottom-sheet button{width:100%;min-height:48px;border:0;border-radius:12px;background:transparent;color:inherit}.ds-bottom-sheet button:hover,.ds-bottom-sheet button:active{background:#FFE6C2}.ds-bottom-sheet button:focus-visible{outline:2px solid #FFB351}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Liquid Glass Field Kit",
+    "overview": "This mobile world replaces the prior mobile visual world with a transparent liquid-glass workspace that stays attached to the camera image and photo content. The interface is quiet, tactile, and operational. Glass surfaces create separation through translucency, rim light, and tonal contrast while the underlying image remains the primary material.\n\nThe system uses neutral black and warm off-white as its structural voice. Amber is reserved for active camera states, selected values, focus marks, and the shutter's ready or running state. Motion is continuous and explanatory, using short fades, slides, crossfades, and spring settling for navigation and state changes.",
+    "keyCharacteristics": [
+      "Content-first camera monitor and photo grid.",
+      "Transparent or translucent panels with thin highlight edges.",
+      "Compact rounded rectangles for controls, with circles reserved for status marks and selection affordances.",
+      "Amber as a state signal rather than a decorative accent."
+    ],
+    "rules": [
+      {
+        "name": "The Amber Signal Rule",
+        "body": "Amber marks an active or changing camera state. It does not become a general decoration or a full-screen wash.",
+        "section": "colors"
+      },
+      {
+        "name": "The Image First Rule",
+        "body": "Neutral glass and dark overlays must preserve the photo or viewfinder as the first visual read.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rim Light Rule",
+        "body": "A glass edge is a thin highlight that clarifies the boundary without turning the panel into a raised card.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the viewfinder or photo grid as the first visual read.",
+      "Do use amber only for active states, selected values, focus, progress, and the primary capture signal.",
+      "Do preserve 48dp or larger interactive heights and the 34dp mobile system-bottom reserve.",
+      "Do use translucent tonal layering and 1dp rim borders to define glass surfaces.",
+      "Do use short fades and slides for workspace changes, with spring settling for the moving navigation selection and shutter compression."
+    ],
+    "donts": [
+      "Don't turn every action into a large circular floating button. The shipped controls use compact rounded rectangles, with circles reserved for status and selection details.",
+      "Don't place opaque panels over the core image when a translucent surface or dark overlay is sufficient.",
+      "Don't introduce a second accent color for routine controls.",
+      "Don't add broad hard-offset shadows to the liquid-glass surfaces.",
+      "Don't canonize the legacy mobile visual world. This document records the replacement liquid-glass system shipped in the current implementation."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "28fd1ab587847219bc618f1d4bfad97c8c1ce2830c44d6b0b9b92c2de822d421"
+  }
+}

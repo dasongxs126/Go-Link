@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.roborazzi)
 }
 
 kotlin {
@@ -40,6 +41,7 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.compose.resources)
             implementation(libs.compose.preview)
+            implementation(libs.roborazzi.annotations)
             implementation(libs.navigationevent.compose)
             implementation(libs.haze.core)
             implementation(libs.haze.glass)
@@ -48,6 +50,24 @@ kotlin {
             implementation(libs.lifecycle.compose.runtime)
             implementation(libs.coroutines.core)
         }
+
+        getByName("desktopTest").dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.roborazzi.compose.desktop.preview.scanner.support)
+            implementation(libs.composable.preview.scanner)
+            implementation("junit:junit:4.13.2")
+        }
+    }
+}
+
+@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)
+roborazzi {
+    generateComposePreviewDesktopTests {
+        enable = true
+        packages = listOf("com.da.golink")
+        includePrivatePreviews = true
+        annotationFilter = com.github.takahirom.roborazzi.AnnotationFilter.Filter.RoboPreviewInclude
+        targetName = "desktop"
     }
 }
 

@@ -92,19 +92,22 @@ internal fun AlbumScreen(
         queue = true
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Choices(listOf("相机", "本地"), source) { source = it }
+        GlassControl("相机", active = source == "相机") { source = "相机" }
+        GlassControl("本地", active = source == "本地") { source = "本地" }
         Spacer(Modifier.weight(1f))
         Box {
-            TextButton(onClick = { menu = true }, contentPadding = PaddingValues(4.dp)) { Text(if (filter == "全部") "筛选" else filter, color = if (filter == "全部") colors.onSurfaceVariant else colors.primary) }
+            GlassControl(if (filter == "全部") "筛选" else filter, active = filter != "全部") { menu = true }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 listOf("全部", "照片", "视频", "RAW", "JPG").forEach { option ->
                     DropdownMenuItem(text = { Text(option) }, onClick = { filter = option; menu = false })
                 }
             }
         }
-        TextButton(onClick = { selected = emptySet(); selecting = !selecting }, enabled = photos.isNotEmpty(), contentPadding = PaddingValues(4.dp)) {
-            Text(if (selecting) "取消" else "选择")
+        GlassControl(if (selecting) "取消" else "选择", active = selecting, enabled = photos.isNotEmpty()) {
+            selected = emptySet()
+            selecting = !selecting
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -130,25 +133,19 @@ internal fun AlbumScreen(
                         Text(label, color = colors.onSurfaceVariant, fontSize = 13.sp, maxLines = 1)
                     }
                     if (selecting) {
-                        TextButton(onClick = { selected = if (selected.size == photos.size) emptySet() else photos.toSet() }) {
-                            Text(if (selected.size == photos.size) "取消全选" else "全选")
+                        GlassControl(if (selected.size == photos.size) "取消全选" else "全选") {
+                            selected = if (selected.size == photos.size) emptySet() else photos.toSet()
                         }
                     }
-                    TextButton(onClick = { queue = true }) {
-                        if (state.queue.isNotEmpty()) {
-                            CircularProgressIndicator(
-                                progress = { state.progress / 100f },
-                                modifier = Modifier.size(15.dp), strokeWidth = 2.dp,
-                            )
-                            Spacer(Modifier.width(6.dp))
-                        }
-                        Text(when {
+                    GlassControl(
+                        when {
                             state.interrupted -> "同步中断"
                             state.queue.isEmpty() -> "同步队列"
                             state.paused -> "已暂停 · ${state.queue.size}"
                             else -> "同步中 · ${state.queue.size}"
-                        }, fontSize = 13.sp, color = if (state.queue.isEmpty()) colors.onSurfaceVariant else colors.primary)
-                    }
+                        },
+                        active = state.queue.isNotEmpty(),
+                    ) { queue = true }
                 }
             }
             if (photos.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
@@ -156,11 +153,11 @@ internal fun AlbumScreen(
                     if (body == null && !local) {
                         CameraArt(state.history.firstOrNull() ?: Body.Z8, Modifier.size(144.dp, 100.dp))
                         Text("相机未连接", Modifier.padding(12.dp), fontWeight = FontWeight.Bold)
-                        Button(onClick = { camera(state.history.firstOrNull()) }) { Text("连接相机") }
-                        TextButton(onClick = { source = "本地" }) { Text("查看本地照片") }
+                        GlassControl("连接相机", active = true) { camera(state.history.firstOrNull()) }
+                        GlassControl("查看本地照片") { source = "本地" }
                     } else {
                         Text("没有符合条件的照片")
-                        TextButton(onClick = { filter = "全部" }) { Text("清除筛选") }
+                        GlassControl("清除筛选") { filter = "全部" }
                     }
                 }
             }
@@ -201,12 +198,14 @@ internal fun AlbumScreen(
             enter = fadeIn() + slideInVertically { it / 2 },
             exit = fadeOut() + slideOutVertically { it / 2 },
         ) {
-            Row(Modifier.clip(CircleShape).background(colors.surface).padding(6.dp),
+            Row(Modifier.acrylic(CircleShape, GlassContext.Image).padding(6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { share = selected.toList() }, enabled = selected.isNotEmpty()) { Text("分享") }
-                if (!local) Button(onClick = { sync(selected.toList()) }, enabled = selected.isNotEmpty()) {
-                    Text("同步 ${selected.size} 项")
-                }
+                GlassControl("分享", enabled = selected.isNotEmpty()) { share = selected.toList() }
+                if (!local) GlassControl(
+                    "同步 ${selected.size} 项",
+                    active = selected.isNotEmpty(),
+                    enabled = selected.isNotEmpty(),
+                ) { sync(selected.toList()) }
             }
         }
     }
@@ -215,11 +214,14 @@ internal fun AlbumScreen(
         var zoom by remember(photo) { mutableStateOf(false) }
         Dialog(onDismissRequest = { preview = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             LinkTheme(true) {
-                Column(Modifier.fillMaxSize().background(Ink).safeDrawingPadding().padding(12.dp),
+                Column(
+                    Modifier.fillMaxSize().background(Ink)
+                        .padding(top = 44.dp, bottom = mobileSystemBottomInset(true))
+                        .padding(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(photo.name, Modifier.weight(1f))
-                        TextButton(onClick = { preview = null }) { Text("关闭") }
+                        GlassControl("关闭", context = GlassContext.Dark) { preview = null }
                     }
                     Crossfade(photo, Modifier.weight(1f).fillMaxWidth().clip(androidx.compose.ui.graphics.RectangleShape),
                         animationSpec = tween(230), label = "预览切片") { frame ->
@@ -231,10 +233,10 @@ internal fun AlbumScreen(
                     }
                     Text("${photo.body.title}    ·    35 mm    ƒ/2.8    1/500    ISO 100", fontSize = 13.sp)
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
-                        TextButton(enabled = index > 0, onClick = { preview = photos[index - 1] }) { Text("上一张") }
-                        TextButton(onClick = { preview = null; share = listOf(photo) }) { Text("分享") }
-                        if (!local) TextButton(onClick = { preview = null; sync(listOf(photo)) }) { Text("同步") }
-                        TextButton(enabled = index < photos.lastIndex, onClick = { preview = photos[index + 1] }) { Text("下一张") }
+                        GlassControl("上一张", enabled = index > 0, context = GlassContext.Dark) { preview = photos[index - 1] }
+                        GlassControl("分享", context = GlassContext.Dark) { preview = null; share = listOf(photo) }
+                        if (!local) GlassControl("同步", context = GlassContext.Dark) { preview = null; sync(listOf(photo)) }
+                        GlassControl("下一张", enabled = index < photos.lastIndex, context = GlassContext.Dark) { preview = photos[index + 1] }
                     }
                 }
             }
@@ -252,12 +254,12 @@ internal fun AlbumScreen(
             if (destination == null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("微信", "邮件", "更多").forEach { app ->
-                        OutlinedButton(onClick = { destination = app }) { Text(app) }
+                        GlassControl(app) { destination = app }
                     }
                 }
             } else {
                 Text("已为$destination 准备好$quality，演示模式不会发送文件")
-                Button(onClick = { close { selecting = false } }) { Text("完成") }
+                GlassControl("完成", active = true) { close { selecting = false } }
             }
         }
     }
@@ -266,7 +268,7 @@ internal fun AlbumScreen(
         val next = state.queue.firstOrNull()
         if (next == null) {
             Text("没有待同步的文件 · 本地共 ${state.local.size} 项")
-            Button(onClick = { close { source = "本地"; filter = "全部" } }) { Text("查看本地相册") }
+            GlassControl("查看本地相册") { close { source = "本地"; filter = "全部" } }
         } else {
             Text("${next.name}   ·   剩余 ${state.queue.size} 项   ·   ${state.progress}%")
             LinearProgressIndicator(progress = { state.progress / 100f }, modifier = Modifier.fillMaxWidth())
@@ -278,11 +280,11 @@ internal fun AlbumScreen(
             }
             if (state.interrupted) {
                 Text("请重新连接 ${next.body.title} 以继续同步")
-                Button(onClick = { close { camera(next.body) } }) { Text("重试连接") }
+                GlassControl("重试连接", active = true) { close { camera(next.body) } }
             } else {
-                Button(onClick = { pause(!state.paused) }) { Text(if (state.paused) "继续同步" else "暂停同步") }
+                GlassControl(if (state.paused) "继续同步" else "暂停同步", active = true) { pause(!state.paused) }
             }
-            TextButton(onClick = { close { cancel() } }) { Text("取消全部") }
+            GlassControl("取消全部") { close { cancel() } }
         }
     }
 }

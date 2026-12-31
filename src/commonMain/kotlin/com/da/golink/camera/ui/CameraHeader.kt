@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import com.da.golink.camera.model.Body
 import com.da.golink.camera.model.CameraUiState
@@ -40,7 +41,13 @@ import com.da.golink.shared.ui.Snow
 
 /** 相册显示机身和状态，拍摄时沿左侧收为圆形设备入口。 */
 @Composable
-internal fun CameraHeader(state: CameraUiState, compact: Boolean, visible: Boolean, open: () -> Unit) {
+internal fun CameraHeader(
+    state: CameraUiState,
+    compact: Boolean,
+    visible: Boolean,
+    topInset: Dp = 0.dp,
+    open: () -> Unit,
+) {
     val body = state.current
     AnimatedContent(
         targetState = if (visible) compact else null,
@@ -56,9 +63,9 @@ internal fun CameraHeader(state: CameraUiState, compact: Boolean, visible: Boole
         when (small) {
             null -> Spacer(Modifier.size(0.dp))
             true -> Box(
-                Modifier.padding(start = 14.dp, top = 8.dp, bottom = 10.dp)
-                    .size(50.dp).clip(CircleShape).background(Color(0xFF343434))
-                    .border(1.dp, Snow.copy(alpha = 0.16f), CircleShape)
+                Modifier.padding(start = 14.dp, top = topInset + 8.dp, bottom = 10.dp)
+                    .size(48.dp).clip(RoundedCornerShape(15.dp)).background(Color(0xFF343434))
+                    .border(1.dp, Snow.copy(alpha = 0.16f), RoundedCornerShape(15.dp))
                     .clickable(role = Role.Button, onClick = open)
                     .semantics { contentDescription = "管理相机" },
                 contentAlignment = Alignment.Center,
@@ -70,7 +77,7 @@ internal fun CameraHeader(state: CameraUiState, compact: Boolean, visible: Boole
                 }
             }
             false -> Column(
-                Modifier.padding(start = 10.dp, top = 10.dp, bottom = 6.dp)
+                Modifier.padding(start = 10.dp, top = topInset + 10.dp, bottom = 6.dp)
                     .clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = open)
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp),

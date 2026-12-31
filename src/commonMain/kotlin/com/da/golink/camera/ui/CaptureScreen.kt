@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -72,7 +73,7 @@ internal fun CaptureScreen(
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             CameraArt(state.history.firstOrNull() ?: Body.Z8, Modifier.size(164.dp, 120.dp))
             Text("连接相机后开始取景", Modifier.padding(16.dp))
-            Button(onClick = { camera(state.history.firstOrNull()) }) { Text("连接相机") }
+            GlassControl("连接相机", active = true) { camera(state.history.firstOrNull()) }
         }
         return
     }
@@ -126,25 +127,18 @@ internal fun CaptureScreen(
     val focusX by animateFloatAsState(focus.x, tween(150), label = "对焦横坐标")
     val focusY by animateFloatAsState(focus.y, tween(150), label = "对焦纵坐标")
     val shutter: @Composable () -> Unit = {
-        val press by animateFloatAsState(if (running) 1f else 0f, tween(165), label = "快门行程")
-        Box(Modifier.size(76.dp).clip(CircleShape).background(Ink)
+        val press by animateFloatAsState(
+            if (running) 1f else 0f,
+            spring(dampingRatio = 0.76f, stiffness = 640f),
+            label = "快门行程",
+        )
+        Box(Modifier.size(72.dp, 58.dp)
+            .acrylic(CircleShape, GlassContext.Image, running)
             .clickable(onClickLabel = if (running) "停止" else "拍摄", onClick = shoot),
             contentAlignment = Alignment.Center) {
-            Canvas(Modifier.matchParentSize()) {
-                repeat(48) { mark ->
-                    rotate(mark * 7.5f) {
-                        val major = mark % 4 == 0
-                        drawLine(
-                            if (mark == 0) Amber else Snow.copy(alpha = if (major) 0.88f else 0.45f),
-                            Offset(center.x, 1.dp.toPx()), Offset(center.x, (if (major) 6.dp else 4.dp).toPx()),
-                            if (mark == 0) 2.dp.toPx() else 1.dp.toPx(),
-                        )
-                    }
-                }
-            }
-            val face = if (running) listOf(Amber, Color(0xFFE97B26)) else listOf(Snow, Color(0xFFD6D4CE))
-            Box(Modifier.size(56.dp - 28.dp * press)
-                .background(Brush.verticalGradient(face), RoundedCornerShape(28.dp - 21.dp * press)))
+            val face = if (running) Amber else MaterialTheme.colorScheme.onSurface
+            Box(Modifier.size(32.dp - 8.dp * press, 24.dp - 6.dp * press)
+                .background(face, CircleShape))
         }
     }
     val monitor: @Composable (Modifier) -> Unit = { modifier ->
@@ -182,17 +176,18 @@ internal fun CaptureScreen(
                 }
                 drawCircle(Amber, 1.8.dp.toPx(), point)
             }
-            Row(Modifier.align(Alignment.TopEnd).padding(10.dp).clip(CircleShape).background(Ink.copy(alpha = 0.72f))) {
-                TextButton(onClick = { grid = !grid }) { Text(if (grid) "隐藏网格" else "网格", color = Snow) }
-                TextButton(onClick = { fullscreen(!full) }) { Text(if (full) "退出全屏" else "全屏", color = Snow) }
+            Row(Modifier.align(Alignment.TopEnd).padding(10.dp).acrylic(CircleShape, GlassContext.Dark)) {
+                GlassControl(if (grid) "隐藏网格" else "网格", context = GlassContext.Dark) { grid = !grid }
+                GlassControl(if (full) "退出全屏" else "全屏", context = GlassContext.Dark) { fullscreen(!full) }
             }
             Text(if (feedback.isEmpty()) "${values["对焦"]}   ·   ${(zoom * 10).toInt() / 10.0}×" else feedback,
                 Modifier.align(Alignment.BottomStart).padding(12.dp).clip(CircleShape)
-                    .background(Ink.copy(alpha = 0.72f)).clickable { zoom = if (zoom > 1f) 1f else 2f }
+                    .background(Ink.copy(alpha = 0.72f), RoundedCornerShape(12.dp))
+                    .clickable { zoom = if (zoom > 1f) 1f else 2f }
                     .padding(horizontal = 14.dp, vertical = 10.dp), color = Snow, fontSize = 13.sp)
             if (values["对焦"] == "MF") {
                 Slider(manualFocus, { manualFocus = it }, Modifier.align(Alignment.CenterEnd)
-                    .width(136.dp).background(Ink.copy(alpha = 0.7f), CircleShape).padding(horizontal = 12.dp))
+                    .width(136.dp).background(Ink.copy(alpha = 0.7f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp))
             }
             if (full) Box(Modifier.align(Alignment.BottomEnd).padding(14.dp).background(Ink, CircleShape)) {
                 shutter()
@@ -210,9 +205,9 @@ internal fun CaptureScreen(
             }
             if (mode == "定时" || mode == "间隔") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { seconds-- }, enabled = !running && seconds > 1) { Text("−") }
+                    GlassControl("−", enabled = !running && seconds > 1, context = GlassContext.Dark) { seconds-- }
                     Text("$seconds 秒")
-                    TextButton(onClick = { seconds++ }, enabled = !running) { Text("＋") }
+                    GlassControl("＋", enabled = !running, context = GlassContext.Dark) { seconds++ }
                 }
             }
             val parameter: @Composable (String, Modifier) -> Unit = { key, cell ->
@@ -237,9 +232,9 @@ internal fun CaptureScreen(
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly) {
-                TextButton(onClick = { focus = Offset(0.5f, 0.5f); manualFocus = 0.5f }) { Text("对焦") }
+                GlassControl("对焦") { focus = Offset(0.5f, 0.5f); manualFocus = 0.5f }
                 shutter()
-                TextButton(onClick = { edit = "预设" }) { Text("预设") }
+                GlassControl("预设") { edit = "预设" }
             }
         }
     }
@@ -269,17 +264,17 @@ internal fun CaptureScreen(
             Text(key, style = MaterialTheme.typography.titleLarge)
             if (key == "预设") {
                 state.presets.forEachIndexed { i, preset ->
-                    OutlinedButton(onClick = { close { expose(preset) } }, Modifier.fillMaxWidth()) {
-                        Text("预设 ${i + 1}    ${preset["光圈"]}    ${preset["快门"]}    ISO ${preset["ISO"]}")
+                    GlassControl("预设 ${i + 1}    ${preset["光圈"]}    ${preset["快门"]}    ISO ${preset["ISO"]}") {
+                        close { expose(preset) }
                     }
                 }
-                Button(onClick = { close { presets(state.presets + listOf(values)) } },
-                    enabled = values !in state.presets) { Text("保存当前参数") }
+                GlassControl("保存当前参数", active = true, enabled = values !in state.presets) {
+                    close { presets(state.presets + listOf(values)) }
+                }
             } else {
                 parameters.getValue(key).forEach { choice ->
-                    TextButton(onClick = { close { expose(values + (key to choice)) } }, Modifier.fillMaxWidth()) {
-                        Text(if (choice == values[key]) "✓  $choice" else choice)
-                    }
+                    GlassControl(if (choice == values[key]) "✓  $choice" else choice,
+                        active = choice == values[key]) { close { expose(values + (key to choice)) } }
                 }
             }
         }

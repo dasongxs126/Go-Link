@@ -1,0 +1,4 @@
+interface:
+  display_name: "Go-Link 截图导出"
+  short_description: "按 Android、Desktop 或 iOS 平台导出 Compose 页面截图"
+  default_prompt: "请根据目标平台导出 Go-Link 页面截图"

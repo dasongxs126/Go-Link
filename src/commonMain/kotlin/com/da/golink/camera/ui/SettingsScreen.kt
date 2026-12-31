@@ -95,21 +95,19 @@ internal fun SettingsScreen(
                 state.presets.forEachIndexed { i, preset ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("${preset["光圈"]}   ${preset["快门"]}   ISO ${preset["ISO"]}", Modifier.weight(1f))
-                        TextButton(onClick = { presets(state.presets.filterIndexed { index, _ -> index != i }) }) {
-                            Text("移除")
-                        }
+                                GlassControl("移除", context = GlassContext.Dark) { presets(state.presets.filterIndexed { index, _ -> index != i }) }
                     }
                 }
-                TextButton(onClick = { close {} }) { Text("完成") }
+                GlassControl("完成", active = true, context = GlassContext.Dark) { close {} }
             } else {
                 val choices = options.getValue(key)
                 choices.forEach { value ->
                     val active = value == (state.preferences[key] ?: choices.first())
-                    TextButton(onClick = { close { preference(key, value) } },
-                        modifier = Modifier.fillMaxWidth().then(
-                            if (active) Modifier.background(colors.primaryContainer, CircleShape) else Modifier)) {
-                        Text(value)
-                    }
+                    GlassControl(
+                        value,
+                        active = active,
+                        context = GlassContext.Dark,
+                    ) { close { preference(key, value) } }
                 }
             }
         }

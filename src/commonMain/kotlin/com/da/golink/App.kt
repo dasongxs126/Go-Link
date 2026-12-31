@@ -2,6 +2,7 @@ package com.da.golink
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -11,6 +12,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -34,6 +36,7 @@ import com.da.golink.camera.ui.*
 import com.da.golink.camera.viewmodel.CameraViewModel
 import com.da.golink.resources.*
 import com.da.golink.shared.ui.*
+import com.github.takahirom.roborazzi.annotations.RoboPreviewInclude
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.launch
@@ -50,7 +53,7 @@ fun App(verticalTabs: Boolean = false) {
         else -> isSystemInDarkTheme()
     }
     LinkTheme(dark) {
-        Workspace(verticalTabs, state, vm::connect, vm::forget, vm::enqueue, vm::pause,
+        Workspace(verticalTabs, dark, state, vm::connect, vm::forget, vm::enqueue, vm::pause,
             vm::cancel, vm::capture, vm::expose, vm::presets, vm::preference)
     }
 }
@@ -58,6 +61,7 @@ fun App(verticalTabs: Boolean = false) {
 @Composable
 private fun Workspace(
     desktop: Boolean,
+    dark: Boolean,
     state: CameraUiState,
     connect: (Body?, LinkMode) -> Unit,
     forget: (Body) -> Unit,
@@ -77,6 +81,9 @@ private fun Workspace(
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val haze = rememberHazeState()
+    val mobile = !desktop
+    val systemBottom = mobileSystemBottomInset(mobile)
+    ApplySystemBars(dark = dark || tab == 1 || full)
     val colors = MaterialTheme.colorScheme
     val tabs = listOf(
         "相册" to Res.drawable.ic_nav_album_filled,
@@ -106,16 +113,18 @@ private fun Workspace(
                     rail && active -> colors.onSurface
                     rail -> colors.onSurfaceVariant
                     active -> Amber
-                    else -> Snow
+                    else -> if (tab == 2) Ink else Snow
                 },
                 tween(180), label = "导航图标",
             )
-            val fill by animateColorAsState(
-                if (rail && active) colors.surfaceVariant else Color.Transparent,
-                tween(200), label = "侧栏选中",
-            )
+            val navShape = if (rail) RoundedCornerShape(18.dp) else CircleShape
             Box(
-                modifier.clip(CircleShape).background(fill).semantics { selected = active }
+                modifier.then(
+                    if (rail && active) Modifier.acrylic(navShape, GlassContext.Image, true)
+                        .background(Snow.copy(alpha = 0.06f), navShape)
+                    else Modifier,
+                )
+                    .clip(navShape).semantics { selected = active }
                     .clickable { tab = index }.heightIn(min = 54.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -156,7 +165,7 @@ private fun Workspace(
                     drawerContentColor = colors.onSurface) {
                     Column(Modifier.verticalScroll(rememberScrollState()).padding(18.dp)) {
                         cameraList()
-                        TextButton(onClick = { scope.launch { drawer.close() } }) { Text("收起") }
+                        GlassControl("收起", context = GlassContext.Light) { scope.launch { drawer.close() } }
                     }
                 }
             },
@@ -165,7 +174,7 @@ private fun Workspace(
                 if (drawer.targetValue == DrawerValue.Open) 14.dp else 0.dp,
                 tween(200), label = "抽屉背景模糊",
             )
-            Row(Modifier.fillMaxSize().safeDrawingPadding().blur(frost)) {
+            Row(Modifier.fillMaxSize().blur(frost)) {
                 if (rail && !full) {
                     Column(
                         Modifier.padding(12.dp).width(if (compact) 72.dp else 224.dp).fillMaxHeight()
@@ -177,16 +186,21 @@ private fun Workspace(
                             if (!compact) Text("友连", Modifier.weight(1f).padding(start = 12.dp),
                                 fontWeight = FontWeight.Bold, fontSize = 22.sp)
                             if (canCollapse) {
-                                TextButton(onClick = { collapsed = !collapsed }, contentPadding = PaddingValues(4.dp)) { Text(if (compact) "展开" else "收起", maxLines = 1) }
+                                GlassControl(if (compact) "展开" else "收起") { collapsed = !collapsed }
                             }
                         }
                         tabs.indices.forEach { nav(it, Modifier.fillMaxWidth()) }
                         HorizontalDivider(Modifier.padding(vertical = 20.dp))
                         if (compact || tab != 0) {
-                            TextButton(onClick = history, contentPadding = PaddingValues(0.dp)) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    CameraArt(state.current ?: Body.Z8, Modifier.size(42.dp))
-                                    Text(if (compact) "相机" else "我的相机", fontSize = 12.sp)
+                            Box(
+                                Modifier.acrylic(CircleShape, GlassContext.Light)
+                                    .clickable(onClick = history)
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    CameraArt(state.current ?: Body.Z8, Modifier.size(34.dp, 26.dp))
+                                    if (!compact) Text("我的相机", fontSize = 12.sp)
                                 }
                             }
                         } else cameraList()
@@ -197,11 +211,23 @@ private fun Workspace(
                         if (tab == 1) Ink else Ink.copy(alpha = 0f), tween(240), label = "取景底色",
                     )
                     Column(Modifier.fillMaxSize().background(backdrop)) {
-                        CameraHeader(state, compact = tab == 1, visible = !full && tab != 2, open = history)
-                        val bottom = if (rail || full) 12.dp else 96.dp
+                        CameraHeader(
+                            state,
+                            compact = tab == 1,
+                            visible = !full && tab != 2,
+                            open = history,
+                            topInset = if (mobile) 44.dp else 0.dp,
+                        )
+                        val bottom = when {
+                            rail -> 12.dp
+                            full -> systemBottom
+                            else -> 96.dp + systemBottom
+                        }
                         AnimatedContent(
                             targetState = tab,
-                            modifier = Modifier.fillMaxSize().hazeSource(haze),
+                            modifier = Modifier.fillMaxSize()
+                                .padding(top = if (mobile && tab == 2) 44.dp else 0.dp)
+                                .hazeSource(haze),
                             transitionSpec = {
                                 val sign = if (targetState > initialState) 1 else -1
                                 (fadeIn(tween(190, 45)) + slideInHorizontally(tween(260)) { sign * it / 18 })
@@ -212,25 +238,31 @@ private fun Workspace(
                             Column(Modifier.fillMaxSize()) {
                                 when (page) {
                                     0 -> AlbumScreen(state, bottom, enqueue, pause, cancel, showCamera)
-                                    1 -> LinkTheme(dark = true) {
-                                        CaptureScreen(state, bottom, full, { full = it }, capture, expose, presets, showCamera)
-                                    }
+                                    1 -> CaptureScreen(state, bottom, full, { full = it }, capture, expose, presets, showCamera)
                                     2 -> SettingsScreen(state, bottom, preference, presets, showCamera)
                                 }
                             }
                         }
                     }
                     if (!rail && !full) {
-                        Glass(haze, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp)
-                            .widthIn(max = 330.dp).fillMaxWidth(0.91f)) {
+                        Glass(
+                            haze,
+                            Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp + systemBottom)
+                                .widthIn(max = 300.dp).fillMaxWidth(0.84f),
+                            context = GlassContext.Image,
+                            material = if (tab == 2) GlassMaterial.Glow else GlassMaterial.Transparent,
+                            shape = RoundedCornerShape(50),
+                        ) {
                             BoxWithConstraints(Modifier.fillMaxWidth().padding(6.dp)) {
                                 val cell = maxWidth / tabs.size
-                                val position by animateDpAsState(cell * tab, tween(245), label = "玻璃选中位置")
+                                val position by animateDpAsState(
+                                    cell * tab,
+                                    spring(dampingRatio = 0.82f, stiffness = 520f),
+                                    label = "玻璃选中位置",
+                                )
                                 Box(Modifier.offset(x = position).width(cell).height(54.dp)
-                                    .background(Brush.verticalGradient(listOf(
-                                        Snow.copy(alpha = 0.20f), Snow.copy(alpha = 0.08f),
-                                    )), CircleShape)
-                                    .border(1.dp, Snow.copy(alpha = 0.15f), CircleShape))
+                                    .acrylic(CircleShape, GlassContext.Image, selected = true)
+                                    .background(Snow.copy(alpha = 0.06f), CircleShape))
                                 Row(Modifier.fillMaxWidth()) {
                                     tabs.indices.forEach { nav(it, Modifier.weight(1f)) }
                                 }
@@ -246,8 +278,17 @@ private fun Workspace(
 
 @Preview
 @Composable
-private fun WorkspacePreview() {
+fun WorkspacePreview() {
     LinkTheme(false) {
-        Workspace(false, CameraUiState(), { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, { _, _ -> })
+        Workspace(false, false, CameraUiState(), { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, { _, _ -> })
+    }
+}
+
+@Preview(widthDp = 1024, heightDp = 768)
+@RoboPreviewInclude
+@Composable
+fun DesktopWorkspacePreview() {
+    LinkTheme(false) {
+        Workspace(true, false, CameraUiState(), { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, { _, _ -> })
     }
 }
